@@ -94,6 +94,13 @@ async function report(b,cut){
   return '<c:'+tag+'Ref><c:f>'+ref+'</c:f><c:'+tag+'Cache>'+(j?'<c:formatCode>0</c:formatCode>':'')+'<c:ptCount val="'+groups.size+'"/>'+detail.slice(1).map((row,i)=>'<c:pt idx="'+i+'"><c:v>'+esc(row[j])+'</c:v></c:pt>').join('')+'</c:'+tag+'Cache></c:'+tag+'Ref>'
  }
  out[chart]=out[chart].replace(/<c:cat>.*?<\/c:val>/g,()=>'<c:cat>'+source(0)+'</c:cat><c:val>'+source(++series)+'</c:val>').replace('</c:legend>','</c:legend><c:plotVisOnly val="0"/>').replaceAll('<c:showVal','<c:dLblPos val="outEnd"/><c:showVal')
+ let labelCol=0
+ out[chart]=out[chart].replace(/<c:dLbls>.*?<\/c:dLbls>/g,block=>{
+   let j=++labelCol
+   const skip=detail.slice(1).map((row,n)=>row[j]?'':'<c:dLbl><c:idx val="'+n+'"/><c:delete val="1"/></c:dLbl>').join('')
+   return block.replace('<c:dLbls>','<c:dLbls>'+skip).replace('sz="900"','sz="800"').replace('<c:showVal val="1"/>','<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/><c:showLeaderLines val="0"/>')
+ }).replaceAll('</c:scaling>','</c:scaling><c:delete val="0"/>').replace('<c:tickLblPos val="nextTo"/>','<c:tickLblPos val="low"/>').replace('</c:legend>','<c:overlay val="0"/></c:legend>').replace('<c:legendPos val="b"/>','<c:legendPos val="b"/>')
+ out[chart]=out[chart].replace('<c:overlay val="0"/></c:legend>','</c:legend>').replace('<c:legendPos val="b"/><c:layout/>','<c:legendPos val="b"/><c:layout/><c:overlay val="0"/>')
  if(Math.max(...detail.slice(1).flatMap(r=>r.slice(1)))<=480&&detail.slice(1).some(r=>r.slice(1).some(x=>x>=420)))out[chart]=out[chart].replace('<c:min val="0"/>','<c:max val="500"/><c:min val="0"/>').replace('</c:valAx>','<c:majorUnit val="50"/></c:valAx>')
  ;[data,long,summary,cuadro].forEach((arr,k)=>{
  let path='xl/worksheets/sheet'+(k+1)+'.xml',widths=k<2?[24,22,23,25,32,25,29,17,19]:k===2?[18.3,23,...Array(ms.length-1).fill(multi?11:5),13]:[18,11,12,14,18,20,44]
